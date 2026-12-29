@@ -1,0 +1,48 @@
+# Copy into your profile repository as .github/workflows/git-bots.yml, then show
+# bots/bots.gif in its README.md.
+name: git-bots
+
+on:
+  schedule:
+    # In UTC. "50 0 * * *" is every day just after midnight, "50 0 * * 1" every Monday.
+    - cron: "50 0 * * *"
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/git-bots.yml]
+
+permissions:
+  contents: write
+
+concurrency: git-bots
+
+jobs:
+  bots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: exdsgift/git-bots@d080fb2b05cac9c70cc63b0ed7f290ede69f9ad8 # v0.2.1
+        with:
+          # auto finds the agents in your pull requests. Add others by name, as in
+          # "auto, codex, cursor", or name them all yourself.
+          agents: auto, claude
+          # How much of the scene shows: low, medium or tall.
+          height: medium
+          # How the scene ends: clean, pixels, mist or torn.
+          edge: clean
+          # Each run draws the next scene. To keep one, take the # away and choose:
+          # 0 meadow, 1 blossom, 2 beach, 3 snow, 4 crypt.
+          # turn: 2
+      - name: Commit the band if it changed
+        shell: bash
+        run: |
+          git add bots
+          if git diff --cached --quiet; then
+            echo "The band is unchanged; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet --message "git-bots: redraw the band"
+          # Another workflow may have pushed in the meantime.
+          git pull --rebase --quiet
+          git push --quiet
