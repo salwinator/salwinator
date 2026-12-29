@@ -24,7 +24,7 @@ jobs:
         with:
           # auto finds the agents in your pull requests. Add others by name, as in
           # "auto, codex, cursor", or name them all yourself.
-          agents: auto, claude
+          agents: auto, claude, mistral, pi, opencode
           # How much of the scene shows: low, medium or tall.
           height: medium
           # How the scene ends: clean, pixels, mist or torn.
